@@ -1,5 +1,5 @@
 import type { PoolClient } from 'pg';
-
+import { env } from '../config/env.js';
 import { pool } from '../config/database.js';
 
 import type {
@@ -60,7 +60,7 @@ const findUserByIdentity = async (
   return result.rows[0] ?? null;
 };
 
-const ensureActiveUser = (
+const ensureCustomerAccount = (
   user: CustomerDatabaseRow
 ): void => {
   if (!user.isActive) {
@@ -68,6 +68,14 @@ const ensureActiveUser = (
       'Your ResolveHQ account is inactive',
       403,
       'ACCOUNT_INACTIVE'
+    );
+  }
+
+  if (user.role !== 'CUSTOMER') {
+    throw new RegistrationServiceError(
+      'This account cannot be registered through customer registration',
+      403,
+      'INVALID_REGISTRATION_ROLE'
     );
   }
 };
@@ -159,12 +167,20 @@ export const registerCustomer = async ({
   const normalizedEmail = email.trim().toLowerCase();
 
   if (!registration.termsAccepted) {
-    throw new RegistrationServiceError(
-      'You must accept the terms and conditions',
-      400,
-      'TERMS_NOT_ACCEPTED'
-    );
-  }
+  throw new RegistrationServiceError(
+    'You must accept the terms and conditions',
+    400,
+    'TERMS_NOT_ACCEPTED'
+  );
+}
+
+if (registration.termsVersion !== env.TERMS_VERSION) {
+  throw new RegistrationServiceError(
+    'The terms and conditions have been updated. Please review and accept the latest version.',
+    400,
+    'TERMS_VERSION_MISMATCH'
+  );
+}
 
   const client = await pool.connect();
 
@@ -179,7 +195,7 @@ export const registerCustomer = async ({
     );
 
     if (existingUser) {
-      ensureActiveUser(existingUser);
+      ensureCustomerAccount(existingUser);
 
       ensureMatchingEmail(
         existingUser.email,
@@ -190,7 +206,7 @@ export const registerCustomer = async ({
       await recordTermsAcceptance(
         client,
         existingUser.id,
-        registration.termsVersion
+        env.TERMS_VERSION
       );
 
       await client.query('COMMIT');
@@ -250,7 +266,7 @@ export const registerCustomer = async ({
       );
 
       if (concurrentUser) {
-        ensureActiveUser(concurrentUser);
+        ensureCustomerAccount(concurrentUser);
 
         ensureMatchingEmail(
           concurrentUser.email,
@@ -260,7 +276,7 @@ export const registerCustomer = async ({
         await recordTermsAcceptance(
           client,
           concurrentUser.id,
-          registration.termsVersion
+          env.TERMS_VERSION
         );
 
         await client.query('COMMIT');
@@ -281,7 +297,7 @@ export const registerCustomer = async ({
     await recordTermsAcceptance(
       client,
       userId,
-      registration.termsVersion
+      env.TERMS_VERSION
     );
 
     // 7. Retrieve the newly created customer.

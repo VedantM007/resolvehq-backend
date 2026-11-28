@@ -21,7 +21,8 @@ const envSchema = z.object({
 
   DB_POOL_MAX: z.coerce.number().int().min(1).max(20).default(5),
   AUTH0_DOMAIN: z.string().min(1),
-  AUTH0_AUDIENCE: z.string().url()
+  AUTH0_AUDIENCE: z.string().url(),
+  TERMS_VERSION: z.string().trim().min(1).max(50),
 });
 
 const result = envSchema.safeParse(process.env);

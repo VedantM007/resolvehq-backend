@@ -3,11 +3,15 @@ import { pool } from './config/database.js';
 import { validateAccessToken } from './middleware/auth.middleware.js';
 import { extractAuth0Identity } from './middleware/auth-identity.middleware.js';
 import { loadCurrentUser } from './middleware/load-current-user.middleware.js';
+import authRoutes from './routes/auth.routes.js';
+import { errorHandler } from './middleware/error.middleware.js';
+  
 const app = express();
 
 // Global middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(errorHandler);
 
 // Health check endpoint
 app.get('/api/v1/health', async (_req, res) => {
@@ -67,6 +71,8 @@ app.get(
     });
   }
 );
+
+app.use('/api/v1/auth', authRoutes);
 
 
 export default app;
