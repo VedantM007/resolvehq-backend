@@ -6,4 +6,6 @@ export interface ResolveHQUser {
   role: string;
   profilePictureKey: string | null;
   isActive: boolean;
+  onboardingCompletedAt: string | null;
+  createdAt: string;
 }

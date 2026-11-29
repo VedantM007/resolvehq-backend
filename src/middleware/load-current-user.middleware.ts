@@ -28,7 +28,9 @@ export const loadCurrentUser = async (
           u.email,
           r.name AS role,
           u.profile_picture_key AS "profilePictureKey",
-          u.is_active AS "isActive"
+          u.is_active AS "isActive",
+          u.onboarding_completed_at::TEXT AS "onboardingCompletedAt",
+          u.created_at::TEXT AS "createdAt"
         FROM users u
         INNER JOIN roles r ON r.id = u.role_id
         WHERE
