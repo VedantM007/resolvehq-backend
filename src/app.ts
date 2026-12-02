@@ -3,7 +3,7 @@ import { pool } from './config/database.js';
 import { validateAccessToken } from './middleware/auth.middleware.js';
 import authRoutes from './routes/auth.routes.js';
 import { errorHandler } from './middleware/error.middleware.js';
-  
+import usersRoutes from './routes/users.routes.js';
 const app = express();
 
 // Global middleware
@@ -49,6 +49,7 @@ app.get('/api/v1/auth/test', validateAccessToken, (_req, res) => {
 // Protected endpoint - requires an existing active ResolveHQ user
 
 app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/users', usersRoutes);
 
 
 export default app;
