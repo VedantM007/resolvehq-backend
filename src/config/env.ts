@@ -23,6 +23,9 @@ const envSchema = z.object({
   AUTH0_DOMAIN: z.string().min(1),
   AUTH0_AUDIENCE: z.string().url(),
   TERMS_VERSION: z.string().trim().min(1).max(50),
+
+  AWS_REGION: z.string().min(1),
+  S3_BUCKET_NAME: z.string().min(1)
 });
 
 const result = envSchema.safeParse(process.env);
