@@ -2,6 +2,7 @@ import type { Request, Response, NextFunction } from 'express';
 
 import { RegistrationServiceError } from '../services/registration.service.js';
 
+import { S3StorageServiceError } from '../services/s3-storage.service.js';
 export const errorHandler = (
   error: unknown,
   _req: Request,
@@ -17,7 +18,15 @@ export const errorHandler = (
     });
     return;
   }
-
+// S3 storage service errors
+if (error instanceof S3StorageServiceError) {
+  res.status(error.statusCode).json({
+    success: false,
+    message: error.message,
+    code: error.code
+  });
+  return;
+}
   // Auth0 JWT validation errors
   if (
     typeof error === 'object' &&
