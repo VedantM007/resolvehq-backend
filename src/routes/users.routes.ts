@@ -6,6 +6,18 @@ import { loadCurrentUser } from '../middleware/load-current-user.middleware.js';
 import { validateUserProfile } from '../middleware/validate-user-profile.middleware.js';
 
 import { updateUserProfileController } from '../controllers/users.controller.js';
+import {
+  generateProfilePictureUploadUrlController
+} from '../controllers/users.controller.js';
+import {
+  completeProfilePictureUploadController
+} from '../controllers/users.controller.js';
+import {
+  validateProfilePictureCompletion
+} from '../middleware/validate-profile-picture-completion.middleware.js';
+import {
+  validateProfilePictureUpload
+} from '../middleware/validate-profile-picture.middleware.js';
 
 const router = Router();
 
@@ -16,6 +28,24 @@ router.patch(
   loadCurrentUser,
   validateUserProfile,
   updateUserProfileController
+);
+
+router.post(
+  '/me/profile-picture/upload-url',
+  validateAccessToken,
+  extractAuth0Identity,
+  loadCurrentUser,
+  validateProfilePictureUpload,
+  generateProfilePictureUploadUrlController
+);
+
+router.post(
+  '/me/profile-picture/complete',
+  validateAccessToken,
+  extractAuth0Identity,
+  loadCurrentUser,
+  validateProfilePictureCompletion,
+  completeProfilePictureUploadController
 );
 
 export default router;
