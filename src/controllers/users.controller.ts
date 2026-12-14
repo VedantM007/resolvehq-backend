@@ -12,7 +12,8 @@ import type {
 import type { UpdateUserProfileInput } from '../validators/user-profile.validator.js';
 import {
   generateProfilePictureUploadUrl,
-  S3StorageServiceError
+  S3StorageServiceError,
+  generateProfilePictureDownloadUrl
 } from '../services/s3-storage.service.js';
 
 import type {
@@ -166,3 +167,54 @@ export const completeProfilePictureUploadController = async (
   }
 };
 
+export const getProfilePictureController = async (
+  _req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const currentUser = res.locals.currentUser;
+
+    if (!currentUser) {
+      res.status(401).json({
+        success: false,
+        message: 'Authenticated user not found'
+      });
+      return;
+    }
+
+    if (!currentUser.profilePictureKey) {
+      res.status(404).json({
+        success: false,
+        message: 'Profile picture not found',
+        code: 'PROFILE_PICTURE_NOT_FOUND'
+      });
+      return;
+    }
+
+    const downloadResult = await generateProfilePictureDownloadUrl(
+      currentUser.id,
+      currentUser.profilePictureKey
+    );
+
+    res.status(200).json({
+      success: true,
+      message: 'Profile picture URL generated successfully',
+      data: {
+        profilePictureUrl: downloadResult.downloadUrl,
+        expiresIn: downloadResult.expiresIn
+      }
+    });
+  } catch (error) {
+    if (error instanceof S3StorageServiceError) {
+      res.status(error.statusCode).json({
+        success: false,
+        message: error.message,
+        code: error.code
+      });
+      return;
+    }
+
+    next(error);
+  }
+};

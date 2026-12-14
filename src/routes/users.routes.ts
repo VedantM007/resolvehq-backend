@@ -10,7 +10,8 @@ import {
   generateProfilePictureUploadUrlController
 } from '../controllers/users.controller.js';
 import {
-  completeProfilePictureUploadController
+  completeProfilePictureUploadController,
+  getProfilePictureController
 } from '../controllers/users.controller.js';
 import {
   validateProfilePictureCompletion
@@ -18,7 +19,7 @@ import {
 import {
   validateProfilePictureUpload
 } from '../middleware/validate-profile-picture.middleware.js';
-
+  
 const router = Router();
 
 router.patch(
@@ -46,6 +47,14 @@ router.post(
   loadCurrentUser,
   validateProfilePictureCompletion,
   completeProfilePictureUploadController
+);
+
+router.get(
+  '/me/profile-picture',
+  validateAccessToken,
+  extractAuth0Identity,
+  loadCurrentUser,
+  getProfilePictureController
 );
 
 export default router;

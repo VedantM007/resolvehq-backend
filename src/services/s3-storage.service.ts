@@ -15,6 +15,7 @@ import { env } from '../config/env.js';
 export const MAX_PROFILE_PICTURE_SIZE = 5 * 1024 * 1024;
 
 export const UPLOAD_URL_EXPIRY_SECONDS = 300;
+export const DOWNLOAD_URL_EXPIRY_SECONDS = 300;
 
 const ALLOWED_CONTENT_TYPES = {
   'image/jpeg': 'jpg',
@@ -153,4 +154,41 @@ export const getProfilePictureFileHeader = async (
   }
 
   return result.Body.transformToByteArray();
+};
+
+export const generateProfilePictureDownloadUrl = async (
+  userId: string,
+  objectKey: string
+): Promise<{
+  downloadUrl: string;
+  expiresIn: number;
+}> => {
+  const expectedPrefix = `profile-pictures/${userId}/`;
+
+  if (!objectKey.startsWith(expectedPrefix)) {
+    throw new S3StorageServiceError(
+      'Invalid profile picture reference',
+      403,
+      'INVALID_PROFILE_PICTURE_REFERENCE'
+    );
+  }
+
+  const command = new GetObjectCommand({
+    Bucket: env.S3_BUCKET_NAME,
+    Key: objectKey,
+    ResponseContentDisposition: 'inline'
+  });
+
+  const downloadUrl = await getSignedUrl(
+    s3Client,
+    command,
+    {
+      expiresIn: DOWNLOAD_URL_EXPIRY_SECONDS
+    }
+  );
+
+  return {
+    downloadUrl,
+    expiresIn: DOWNLOAD_URL_EXPIRY_SECONDS
+  };
 };
