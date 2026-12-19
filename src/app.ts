@@ -4,8 +4,20 @@ import { validateAccessToken } from './middleware/auth.middleware.js';
 import authRoutes from './routes/auth.routes.js';
 import { errorHandler } from './middleware/error.middleware.js';
 import usersRoutes from './routes/users.routes.js';
-const app = express();
+import cors from 'cors';
 
+const app = express();
+// Global middleware
+app.use(
+  cors({
+    origin: 'http://localhost:4200',
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  }),
+);
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 // Global middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -50,6 +62,6 @@ app.get('/api/v1/auth/test', validateAccessToken, (_req, res) => {
 
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/users', usersRoutes);
-
+app.use(errorHandler);
 
 export default app;
